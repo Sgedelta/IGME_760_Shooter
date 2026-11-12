@@ -3,11 +3,10 @@ using System;
 using Godot.Collections;
 using SCG = System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 
 public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 {
-    Level level;
-
     [Signal] public delegate void OnPickupEventHandler();
     [Signal] public delegate void OnRequestCoverLocationEventHandler();
     [Signal] public delegate void OnRequestFlagLocationEventHandler(Team flagTeam);
@@ -81,7 +80,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     [Signal]
     public delegate void OnKilledEventHandler();
     public float TimePaused = 10;
-    private bool Respawning = false;
+    private bool Alive = true;
 
     private NavigationAgent2D _navAgent;
 
@@ -115,12 +114,14 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
     [Export] private Node2D DebugNextPathPosMarker;
 
+    public Color aliveColor;
+    public Color deadColor;
+
     public override void _Ready()
     {
-        Respawning = false;
-
-        level = GetTree().Root.GetNode<Level>("Level");
-        OnKilled += OnEnemyKilled;
+        aliveColor = new Color(Modulate, 1f);
+        aliveColor = new Color(Modulate, 0.7f);
+        OnKilled += OnDeath;
 
         _navAgent = GetNode<NavigationAgent2D>("NavAgent");
         GoapBridge = GetNode<Node>("C# Bridge");
@@ -173,33 +174,26 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
         TargetGlobalPos = GlobalPosition;
     }
-    public void OnEnemyKilled()
-    {
-        GD.Print("Enemy Died");
-        RespawnPoint respawn = level.GetRespawnPoint(Team.ENEMY);
-        this.Position = respawn.Position;
-        Respawning = true;
-        TimePaused = 10;
-        this.Modulate = new Color(1, 0, 0, 0.7f);
 
+    public void OnDeath()
+    {
+        Modulate = deadColor;
+        Alive = false;
+    }
+
+    public void SpawnAt(Vector2 globalPosition)
+    {
         Health = _MaxHealth;
+        Alive = true;
+        GlobalPosition = globalPosition;
+        ResetPhysicsInterpolation();
+        Modulate = aliveColor;
     }
 
 
     public override void _Process(double delta)
     {
         base._Process(delta);
-        if (Respawning)
-        {
-            TimePaused -= (float)delta;
-            if (TimePaused <= 0)
-            {
-                Respawning = false;
-                this.Modulate = new Color(1, 1, 1, 1f);
-            }
-            return;
-        }
-        //FireAtPosition(Vector2.Zero, false);
         
         var seenPlayers = GetSensedPlayers(_weapon.AimDir);
         LastSensedPlayers = seenPlayers;
@@ -234,7 +228,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         DebugNextPathPosMarker.GlobalPosition = next;
 
         // movement 
-        if (!(_navAgent.IsNavigationFinished()) && !Respawning)
+        if(!_navAgent.IsNavigationFinished() && Alive)
         {
             Vector2 direction = GlobalPosition.DirectionTo(next);
 
@@ -359,7 +353,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
     public void TakeDamage(int damage)
     {
-        if (!Respawning)
+        if (Alive)
         {
 
             GD.Print($"{Name}: Ow! took {damage} damage");
@@ -379,6 +373,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
                 _aimingToShoot = false;
 
+                OnDeath();
                 EmitSignal(SignalName.OnKilled);
                
             }
