@@ -96,6 +96,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     private Timer _regenTimer;
 
     public Vector2 LastKnownPlayerPosition = new Vector2();
+    public bool canSeePlayer = false;
 
     public Node GoapBridge;
 
@@ -199,12 +200,14 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         LastSensedPlayers = seenPlayers;
         if(seenPlayers.Count() > 0)
         {
+            canSeePlayer = true;
             LastKnownPlayerPosition = seenPlayers.First().GlobalPosition;
             FireAtPosition(LastKnownPlayerPosition, true);
             ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, true);
         }
         else
         {
+            canSeePlayer = false;
             ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, false);
         }
 
