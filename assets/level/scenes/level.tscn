@@ -45,7 +45,6 @@ layer = -1
 follow_viewport_enabled = true
 
 [node name="CanvasModulate" type="CanvasModulate" parent="CanvasLayer" unique_id=668418780]
-visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="CanvasLayer" unique_id=112164395]
@@ -91,8 +90,12 @@ shadow_color = Color(0, 0, 0, 1)
 texture = SubResource("GradientTexture2D_u0c7o")
 texture_scale = 5.0
 
-[node name="Enemy" parent="CanvasLayer" unique_id=1189859641 instance=ExtResource("3_oi3di")]
+[node name="EnemyA" parent="CanvasLayer" unique_id=1189859641 instance=ExtResource("3_oi3di")]
 position = Vector2(-155, -2820)
+_initialTargetPos = Vector2(110, 70)
+
+[node name="EnemyB" parent="CanvasLayer" unique_id=961093637 instance=ExtResource("3_oi3di")]
+position = Vector2(2451, -1331)
 _initialTargetPos = Vector2(110, 70)
 
 [node name="Flag" parent="CanvasLayer" unique_id=1500888540 groups=["enemy_team"] instance=ExtResource("5_u0c7o")]
@@ -127,4 +130,5 @@ position = Vector2(9, -1986)
 [node name="EnemyRespawn3" parent="CanvasLayer/Respawns" unique_id=1460529229 groups=["enemy_team"] instance=ExtResource("7_hca2g")]
 position = Vector2(995, -1399)
 
-[editable path="CanvasLayer/Enemy"]
+[editable path="CanvasLayer/EnemyA"]
+[editable path="CanvasLayer/EnemyB"]

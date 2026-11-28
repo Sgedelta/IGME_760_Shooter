@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://qev8oi1w1inv"]
+
+[ext_resource type="PackedScene" uid="uid://u7sw81eubn5m" path="res://assets/level/scenes/level.tscn" id="1_g77gk"]
+
+[node name="Level" unique_id=26221713 instance=ExtResource("1_g77gk")]
+
+[editable path="CanvasLayer/Enemy"]

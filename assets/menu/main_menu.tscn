@@ -1,0 +1,113 @@
+[gd_scene format=3 uid="uid://1mmptr0e3nki"]
+
+[ext_resource type="Script" uid="uid://63jj7qka6wmg" path="res://assets/menu/main_menu.gd" id="1_5qk5u"]
+[ext_resource type="PackedScene" uid="uid://qev8oi1w1inv" path="res://assets/game_levels/level_a_easy_dumb.tscn" id="2_wos0d"]
+[ext_resource type="PackedScene" uid="uid://b6wb17yxqf4mk" path="res://assets/game_levels/level_b_easy_smart.tscn" id="3_wkbi6"]
+[ext_resource type="PackedScene" uid="uid://b224vu1rt7sv3" path="res://assets/game_levels/level_c_hard_dumb.tscn" id="4_54dor"]
+[ext_resource type="PackedScene" uid="uid://bgn1qtw284chp" path="res://assets/game_levels/level_d_hard_smart.tscn" id="5_m28s7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_voj06"]
+bg_color = Color(0.44839996, 0.51447994, 0.59, 1)
+
+[node name="MainMenu" type="Control" unique_id=1833403658]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_5qk5u")
+packed_scene_A = ExtResource("2_wos0d")
+packed_scene_B = ExtResource("3_wkbi6")
+packed_scene_C = ExtResource("4_54dor")
+packed_scene_D = ExtResource("5_m28s7")
+form_link = "https://www.google.com/"
+
+[node name="Panel" type="Panel" parent="." unique_id=1616793986]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_voj06")
+
+[node name="Label" type="Label" parent="Panel" unique_id=1122876728]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.1
+anchor_right = 0.5
+anchor_bottom = 0.2
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 65
+text = "IGME 760 AI Shooter"
+
+[node name="ButtonContainer" type="Control" parent="." unique_id=1129212752]
+layout_mode = 1
+anchor_left = 0.15
+anchor_top = 0.28
+anchor_right = 0.85
+anchor_bottom = 0.9
+
+[node name="VContainer" type="VBoxContainer" parent="ButtonContainer" unique_id=1879765494]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 25
+alignment = 1
+
+[node name="Instructions" type="Label" parent="ButtonContainer/VContainer" unique_id=1549001148]
+custom_minimum_size = Vector2(1, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Welcome to Sam Easton and Render Turner's IGME 760 Data collection tool. Please play each of the following test cases, and respond to the survey after each one, submitting a new response each time. You may complete them in any order."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HContainer1" type="HBoxContainer" parent="ButtonContainer/VContainer" unique_id=1692628646]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="PlayA" type="Button" parent="ButtonContainer/VContainer/HContainer1" unique_id=1742608200]
+layout_mode = 2
+text = "Play Test Case A"
+
+[node name="PlayB" type="Button" parent="ButtonContainer/VContainer/HContainer1" unique_id=780576448]
+layout_mode = 2
+text = "Play Test Case B"
+
+[node name="HContainer2" type="HBoxContainer" parent="ButtonContainer/VContainer" unique_id=118083167]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="PlayC" type="Button" parent="ButtonContainer/VContainer/HContainer2" unique_id=1479881880]
+layout_mode = 2
+text = "Play Test Case C"
+
+[node name="PlayD" type="Button" parent="ButtonContainer/VContainer/HContainer2" unique_id=1447591566]
+layout_mode = 2
+text = "Play Test Case D"
+
+[node name="HContainer3" type="HBoxContainer" parent="ButtonContainer/VContainer" unique_id=1794792117]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="TakeSurvey" type="Button" parent="ButtonContainer/VContainer/HContainer3" unique_id=1032332117]
+layout_mode = 2
+text = "Take Response Survey (after each game)"
+
+[connection signal="pressed" from="ButtonContainer/VContainer/HContainer1/PlayA" to="." method="button_load" binds= [0]]
+[connection signal="pressed" from="ButtonContainer/VContainer/HContainer1/PlayB" to="." method="button_load" binds= [1]]
+[connection signal="pressed" from="ButtonContainer/VContainer/HContainer2/PlayC" to="." method="button_load" binds= [2]]
+[connection signal="pressed" from="ButtonContainer/VContainer/HContainer2/PlayD" to="." method="button_load" binds= [3]]
+[connection signal="pressed" from="ButtonContainer/VContainer/HContainer3/TakeSurvey" to="." method="open_form"]
