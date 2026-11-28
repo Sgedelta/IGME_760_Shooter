@@ -125,8 +125,6 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         deadColor = new Color(Modulate, 0.7f);
         Alive = true;
 
-        OnKilled += OnEnemyKilled;
-
         _navAgent = GetNode<NavigationAgent2D>("NavAgent");
         GoapBridge = GetNode<Node>("C# Bridge");
 
@@ -608,15 +606,17 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     {
         EmitSignal(SignalName.RequestFlagLocationUpdate);
     }
-    public void OnEnemyKilled()
-    {
-        GD.Print("Enemy Died");
-        RespawnPoint respawn = level.GetRespawnPoint(Team.ENEMY);
-        this.Position = respawn.Position;
-        Alive = false;
-        TimePaused = 10;
-        this.Modulate = new Color(1, 0, 0, 0.7f);
 
-        Health = _MaxHealth;
-    }
+    // commenting out after rebase - Sam
+    // public void OnEnemyKilled()
+    // {
+    //     GD.Print("Enemy Died");
+    //     RespawnPoint respawn = level.GetRespawnPoint(Team.ENEMY);
+    //     this.Position = respawn.Position;
+    //     Alive = false;
+    //     TimePaused = 10;
+    //     this.Modulate = new Color(1, 0, 0, 0.7f);
+    // 
+    //     Health = _MaxHealth;
+    // }
 }

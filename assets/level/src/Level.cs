@@ -200,7 +200,7 @@ public partial class Level : Node2D
 				foreach(var point in sortedPositions)
 				{
 					_coverRaycast.GlobalPosition = point;
-					_coverRaycast.TargetPosition = _coverRaycast.ToLocal(e.LastKnownPlayerPos);
+					_coverRaycast.TargetPosition = _coverRaycast.ToLocal(e.LastKnownPlayerPosition);
 					_coverRaycast.ForceRaycastUpdate();
 					if (_coverRaycast.IsColliding())
 					{
