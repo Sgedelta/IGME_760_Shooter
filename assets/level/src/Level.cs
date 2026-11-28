@@ -43,12 +43,22 @@ public partial class Level : Node2D
 
 	private PackedScene _mainMenu;
 
+	private ProgressBar _playerScore;
+	private ProgressBar _enemyScore;
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
 		_mainMenu = ResourceLoader.Load<PackedScene>("res://assets/menu/main_menu.tscn");
 
-		_rng = new RandomNumberGenerator();
+		_playerScore = GetNode<ProgressBar>("%PlayerBar");
+        _enemyScore  = GetNode<ProgressBar>("%EnemyBar");
+
+		_playerScore.Modulate = TeamColors[Team.PLAYER];
+		_enemyScore.Modulate = TeamColors[Team.ENEMY];
+
+
+        _rng = new RandomNumberGenerator();
 		Scores = new Dictionary<Team, int>();
 		_flagInitialPositions = new Dictionary<Flag, Vector2>();
 
@@ -276,6 +286,20 @@ public partial class Level : Node2D
 		Scores[scoredTeam] += 1;
 		int newScore = Scores[scoredTeam];
 
+		switch (scoredTeam)
+		{
+			case Team.PLAYER:
+				_playerScore.Value += 100.0f / GoalScore;
+				break;
+
+			case Team.ENEMY:
+				_enemyScore.Value += 100.0f / GoalScore;
+				break;
+
+			default:
+				break;
+		}
+
 		// determine win
 		if(newScore >= GoalScore)
 		{
@@ -301,6 +325,7 @@ public partial class Level : Node2D
 
 		var overLayer = GetNode<CanvasLayer>("%GameOverLayer");
 		var gameLayer = GetNode<CanvasLayer>("%GameLayer");
+		var uiLayer = GetNode<CanvasLayer>("UILayer");
 		var bgPanel = GetNode<Panel>("%GameOverBG");
 
 		var winLose = GetNode<Label>("%YouWinOrLose");
@@ -318,6 +343,7 @@ public partial class Level : Node2D
 
 		overLayer.Visible = true;
 		gameLayer.Visible = false;
+		uiLayer.Visible = false;
 	}
 
 	public void LoadMain()

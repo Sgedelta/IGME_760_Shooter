@@ -1,12 +1,15 @@
 using Godot;
 using System;
 using System.Diagnostics;
+using System.Linq;
+
+// Hi justus! this is NOT a BehaviorTree. Don't worry about it! it's fine.
 
 public partial class BehaviorTree : Node
 {
-    public bool isBehaving = true;
-    [Export] Player player;
-    [Export] Enemy enemy;
+    [Export] public bool isBehaving = true;
+    private Player player;
+    Enemy enemy;
 
     [Export] float hoverDistance = 3f;
 
@@ -15,6 +18,8 @@ public partial class BehaviorTree : Node
     float timeToHide = 15; // how long to seek cover since enemy saw player last
     State currentState = State.Aggressive;
 
+    private bool _setupDone = false;
+
     enum State
     {
         Aggressive,
@@ -22,8 +27,26 @@ public partial class BehaviorTree : Node
         HasFlag,
     }
 
+    public override void _Ready()
+    {
+        CallDeferred("EndOfFirstFrameSetup");
+    }
+
+    public void EndOfFirstFrameSetup()
+    {
+        player = GetTree().GetNodesInGroup("player_team").Where(n => n is Player).First() as Player;
+        enemy = GetNode<Enemy>("../");
+
+        _setupDone = true;
+    }
+
     public override void _Process(double delta)
     {
+        if(!_setupDone)
+        {
+            return;
+        }
+
         if (isBehaving)
         {
             if (!enemy.canSeePlayer && sawPlayerSecondsAgo >= 0)

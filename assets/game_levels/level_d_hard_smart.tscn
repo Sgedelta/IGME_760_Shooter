@@ -4,4 +4,11 @@
 
 [node name="Level" unique_id=26221713 instance=ExtResource("1_28ath")]
 
-[editable path="CanvasLayer/Enemy"]
+[node name="StateMachineController" parent="GameLayer/EnemyA" parent_id_path=PackedInt32Array(1189859641) index="0" unique_id=232218040]
+isBehaving = false
+
+[node name="StateMachineController" parent="GameLayer/EnemyB" parent_id_path=PackedInt32Array(961093637) index="0" unique_id=232218040]
+isBehaving = false
+
+[editable path="GameLayer/EnemyA"]
+[editable path="GameLayer/EnemyB"]

@@ -78,8 +78,9 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
 
         EmitSignal(SignalName.OnDamageTaken, damage);
 
-        if (Health <= 0)
+        if (Health <= 0 && Alive)
         {
+            Alive = false;
             EmitSignal(SignalName.OnKilled);
         }
     }

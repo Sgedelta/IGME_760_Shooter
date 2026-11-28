@@ -461,7 +461,13 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
             _weapon.Reload();
             return;
         }
-        
+
+        // always respect timer for this if we are already shooting
+        if (!_reaimTimer.IsStopped() && _aimingToShoot)
+        {
+            return ;
+        }
+
         if (!LookAtPosition(targetGlobalPos, _rng.RandfRange(-AimVariance, AimVariance), overrideCurrent))
         {
             return;
