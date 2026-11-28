@@ -57,6 +57,7 @@ scale = Vector2(0.28, 0.28)
 texture = ExtResource("2_oq0ac")
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=3025094]
+unique_name_in_owner = true
 shape = SubResource("CircleShape2D_27m30")
 
 [node name="NavAgent" type="NavigationAgent2D" parent="." unique_id=1656022149]

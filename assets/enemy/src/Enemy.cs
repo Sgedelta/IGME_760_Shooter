@@ -119,8 +119,12 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     public Color aliveColor;
     public Color deadColor;
 
+    private CollisionShape2D _collision;
+
     public override void _Ready()
     {
+        _collision = GetNode<CollisionShape2D>("%Collision");
+
         aliveColor = new Color(Modulate, 1f);
         deadColor = new Color(Modulate, 0.7f);
         Alive = true;
@@ -181,6 +185,12 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     {
         Modulate = deadColor;
         Alive = false;
+
+        var fadeTween = CreateTween();
+        fadeTween.TweenProperty(this, "modulate", new Color(deadColor, 0), .75f); // hardcode time because.. whatever.
+
+        // set deferred to not mess with physics
+        _collision.SetDeferred("disabled", true);
     }
 
     public void SpawnAt(Vector2 globalPosition)
@@ -190,6 +200,9 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         GlobalPosition = globalPosition;
         ResetPhysicsInterpolation();
         Modulate = aliveColor;
+
+        // set deferred to not mess with physics
+        _collision.SetDeferred("disabled", false);
     }
 
 
