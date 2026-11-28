@@ -57,6 +57,7 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
 
     private TextureProgressBar _bulletsLeft;
     private ProgressBar _reloadProgress;
+    private ProgressBar _healthBar;
 
     private Sprite2D _visual;
 
@@ -72,6 +73,7 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
     {
         GD.Print($"{Name}: Ow! took {damage} damage");
         Health -= damage;
+        _healthBar.Value -= (100.0f / _MaxHealth) * damage;
 
         _regenTimer.Stop();
         _damageTimer.Start(TimeUntilRegen);
@@ -95,7 +97,6 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
         GD.Print("Player Died");
 
         _bulletsLeft.Value = _weapon.MagazineSize;
-        Health = _MaxHealth;
 
         foreach (Flag f in _touchingFlags)
         {
@@ -106,6 +107,7 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
     public void SpawnAt(Vector2 globalPosition)
     {
         Health = _MaxHealth;
+        _healthBar.Value = 100.0f;
         Alive = true;
         GlobalPosition = globalPosition;
         ResetPhysicsInterpolation();
@@ -126,6 +128,7 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
         _visual = GetNode<Sprite2D>("Visual");
         _bulletsLeft = GetNode<TextureProgressBar>("%BulletsBar");
         _reloadProgress = GetNode<ProgressBar>("%ReloadBar");
+        _healthBar = GetNode<ProgressBar>("%HealthBar");
 
         SetupProgressBars();
 
