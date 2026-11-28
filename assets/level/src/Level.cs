@@ -200,7 +200,7 @@ public partial class Level : Node2D
 				foreach(var point in sortedPositions)
 				{
 					_coverRaycast.GlobalPosition = point;
-					_coverRaycast.TargetPosition = _coverRaycast.ToLocal(e.LastKnownPlayerPosition);
+					_coverRaycast.TargetPosition = _coverRaycast.ToLocal(e.LastKnownPlayerPos);
 					_coverRaycast.ForceRaycastUpdate();
 					if (_coverRaycast.IsColliding())
 					{
@@ -431,9 +431,10 @@ public partial class Level : Node2D
 
             // are all of our flags at home
             ws.Call("set_state", StateKeys.FLAG_AT_HOME, Flags.Where(f => f.team == Team.ENEMY).All(f => f.OnStand));
+            e.flagIsDisplaced = Flags.Where(f => f.team == Team.ENEMY).All(f => f.OnStand);
 
-			// are any of our flags being carried
-			bool playerHasFlag = Flags.Where(f => f.team == Team.ENEMY).Any(f => f.BeingCarried);
+            // are any of our flags being carried
+            bool playerHasFlag = Flags.Where(f => f.team == Team.ENEMY).Any(f => f.BeingCarried);
             GD.Print($"Enemy {e.Name} sees player(s) having flag: {playerHasFlag}");
             ws.Call("set_state", StateKeys.PLAYER_HAS_FLAG, playerHasFlag);
 

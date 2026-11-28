@@ -114,7 +114,9 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
     public override void _Ready()
     {
         aliveColor = new Color(Modulate, 1f);
-        aliveColor = new Color(Modulate, 0.7f);
+        deadColor = new Color(Modulate, 0.7f);
+        Alive = true;
+
 
         level = GetTree().Root.GetNode<Level>("Level");
         _weapon = GetNode<Weapon>("Weapon");

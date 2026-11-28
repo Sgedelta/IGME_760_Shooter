@@ -24,6 +24,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     [Export] public float TimeUntilRegen { get; private set; } = 15;
 
     [Export] private Vector2 _initialTargetPos = new Vector2();
+    public bool flagIsDisplaced;
 
     public Vector2 TargetGlobalPos
     {
@@ -121,8 +122,10 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     public override void _Ready()
     {
         aliveColor = new Color(Modulate, 1f);
-        aliveColor = new Color(Modulate, 0.7f);
-        OnKilled += OnDeath;
+        deadColor = new Color(Modulate, 0.7f);
+        Alive = true;
+
+        OnKilled += OnEnemyKilled;
 
         _navAgent = GetNode<NavigationAgent2D>("NavAgent");
         GoapBridge = GetNode<Node>("C# Bridge");
@@ -195,6 +198,17 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     public override void _Process(double delta)
     {
         base._Process(delta);
+        if (!Alive)
+        {
+            TimePaused -= (float)delta;
+            if (TimePaused <= 0)
+            {
+                Alive = true;
+                this.Modulate = new Color(1, 1, 1, 1f);
+            }
+            return;
+        }
+        //FireAtPosition(Vector2.Zero, false);
         
         var seenPlayers = GetSensedPlayers(_weapon.AimDir);
         LastSensedPlayers = seenPlayers;
@@ -231,7 +245,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         DebugNextPathPosMarker.GlobalPosition = next;
 
         // movement 
-        if(!_navAgent.IsNavigationFinished() && Alive)
+        if (!(_navAgent.IsNavigationFinished()) && Alive)
         {
             Vector2 direction = GlobalPosition.DirectionTo(next);
 
@@ -593,5 +607,16 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     public void UpdateFlagLocations()
     {
         EmitSignal(SignalName.RequestFlagLocationUpdate);
+    }
+    public void OnEnemyKilled()
+    {
+        GD.Print("Enemy Died");
+        RespawnPoint respawn = level.GetRespawnPoint(Team.ENEMY);
+        this.Position = respawn.Position;
+        Alive = false;
+        TimePaused = 10;
+        this.Modulate = new Color(1, 0, 0, 0.7f);
+
+        Health = _MaxHealth;
     }
 }
