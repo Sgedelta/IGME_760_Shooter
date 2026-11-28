@@ -38,9 +38,13 @@ public partial class Level : Node2D
 	};
 	private RayCast2D _coverRaycast;
 
+	private PackedScene _mainMenu;
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+		_mainMenu = ResourceLoader.Load<PackedScene>("res://assets/menu/main_menu.tscn");
+
 		_rng = new RandomNumberGenerator();
 		Scores = new Dictionary<Team, int>();
 		_flagInitialPositions = new Dictionary<Flag, Vector2>();
@@ -274,7 +278,39 @@ public partial class Level : Node2D
 
 	public void TeamWon(Team t)
 	{
-		//TODO
+		GD.Print(t, " WON!");
+		
+		// pause tree
+		var tree = GetTree();
+        tree.Paused = true;
+
+		var winColor = TeamColors[t];
+
+		var overLayer = GetNode<CanvasLayer>("%GameOverLayer");
+		var gameLayer = GetNode<CanvasLayer>("%GameLayer");
+		var bgPanel = GetNode<Panel>("%GameOverBG");
+
+		var winLose = GetNode<Label>("%YouWinOrLose");
+
+
+		bgPanel.SelfModulate = winColor * new Color(.8f, .8f, .8f, 1);
+		winLose.SelfModulate = winColor;
+		winLose.Text = t switch
+		{
+			Team.PLAYER => "You Win!",
+			Team.ENEMY => "You Lose!",
+			_ => "ERR"
+		};
+
+
+		overLayer.Visible = true;
+		gameLayer.Visible = false;
+	}
+
+	public void LoadMain()
+	{
+		GetTree().Paused = false;
+		GetTree().ChangeSceneToPacked(_mainMenu);
 	}
 
 	public void ResetFlag(Flag f)

@@ -66,7 +66,7 @@ alignment = 1
 [node name="Instructions" type="Label" parent="ButtonContainer/VContainer" unique_id=1549001148]
 custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 28
 text = "Welcome to Sam Easton and Render Turner's IGME 760 Data collection tool. Please play each of the following test cases, and respond to the survey after each one, submitting a new response each time. You may complete them in any order."
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -78,11 +78,13 @@ alignment = 1
 
 [node name="PlayA" type="Button" parent="ButtonContainer/VContainer/HContainer1" unique_id=1742608200]
 layout_mode = 2
-text = "Play Test Case A"
+theme_override_font_sizes/font_size = 24
+text = "  Play Test Case A  "
 
 [node name="PlayB" type="Button" parent="ButtonContainer/VContainer/HContainer1" unique_id=780576448]
 layout_mode = 2
-text = "Play Test Case B"
+theme_override_font_sizes/font_size = 24
+text = "  Play Test Case B  "
 
 [node name="HContainer2" type="HBoxContainer" parent="ButtonContainer/VContainer" unique_id=118083167]
 layout_mode = 2
@@ -91,11 +93,13 @@ alignment = 1
 
 [node name="PlayC" type="Button" parent="ButtonContainer/VContainer/HContainer2" unique_id=1479881880]
 layout_mode = 2
-text = "Play Test Case C"
+theme_override_font_sizes/font_size = 24
+text = "  Play Test Case C  "
 
 [node name="PlayD" type="Button" parent="ButtonContainer/VContainer/HContainer2" unique_id=1447591566]
 layout_mode = 2
-text = "Play Test Case D"
+theme_override_font_sizes/font_size = 24
+text = "  Play Test Case D  "
 
 [node name="HContainer3" type="HBoxContainer" parent="ButtonContainer/VContainer" unique_id=1794792117]
 layout_mode = 2
@@ -104,7 +108,8 @@ alignment = 1
 
 [node name="TakeSurvey" type="Button" parent="ButtonContainer/VContainer/HContainer3" unique_id=1032332117]
 layout_mode = 2
-text = "Take Response Survey (after each game)"
+theme_override_font_sizes/font_size = 24
+text = "  Take Response Survey (after each game)  "
 
 [connection signal="pressed" from="ButtonContainer/VContainer/HContainer1/PlayA" to="." method="button_load" binds= [0]]
 [connection signal="pressed" from="ButtonContainer/VContainer/HContainer1/PlayB" to="." method="button_load" binds= [1]]
