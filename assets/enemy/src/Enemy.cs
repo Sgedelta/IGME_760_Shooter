@@ -24,7 +24,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     [Export] public float TimeUntilRegen { get; private set; } = 15;
 
     [Export] private Vector2 _initialTargetPos = new Vector2();
-    public bool flagIsDisplaced;
+    public bool flagIsDisplaced = false;
 
     public Vector2 TargetGlobalPos
     {
@@ -191,15 +191,22 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
         // set deferred to not mess with physics
         _collision.SetDeferred("disabled", true);
+
+
     }
 
-    public void SpawnAt(Vector2 globalPosition)
+    public void SpawnAt(Vector2 globalPosition, float respawnTime)
     {
-        Health = _MaxHealth;
-        Alive = true;
+        var respawnTimer = GetTree().CreateTimer(respawnTime);
         GlobalPosition = globalPosition;
         ResetPhysicsInterpolation();
-        Modulate = aliveColor;
+
+        respawnTimer.Timeout += () =>
+        {
+            Health = _MaxHealth;
+            Alive = true;
+            Modulate = aliveColor;
+        };
 
         // set deferred to not mess with physics
         _collision.SetDeferred("disabled", false);
@@ -208,7 +215,6 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
     public override void _Process(double delta)
     {
-        base._Process(delta);
         if (!Alive)
         {
             TimePaused -= (float)delta;
@@ -220,30 +226,33 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
             return;
         }
         //FireAtPosition(Vector2.Zero, false);
-        
-        var seenPlayers = GetSensedPlayers(_weapon.AimDir);
-        LastSensedPlayers = seenPlayers;
-        if(seenPlayers.Count() > 0)
-        {
-            canSeePlayer = true;
-            LastKnownPlayerPosition = seenPlayers.First().GlobalPosition;
-            FireAtPosition(LastKnownPlayerPosition, true);
-            ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, true);
-        }
         else
         {
-            canSeePlayer = false;
-            ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, false);
-        }
+            base._Process(delta);
+            var seenPlayers = GetSensedPlayers(_weapon.AimDir);
+            LastSensedPlayers = seenPlayers;
+            if (seenPlayers.Count() > 0 && seenPlayers[0].Alive)
+            {
+                canSeePlayer = true;
+                LastKnownPlayerPosition = seenPlayers.First().GlobalPosition;
+                FireAtPosition(LastKnownPlayerPosition, true);
+                ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, true);
+            }
+            else
+            {
+                canSeePlayer = false;
+                ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, false);
+            }
 
-        //if(Carrying != null)
-        //{
-        //    ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.HAS_FLAG, true);
-        //}
+            //if(Carrying != null)
+            //{
+            //    ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.HAS_FLAG, true);
+            //}
 
-        if( (!IsInstanceValid(_aimTween) || (IsInstanceValid(_aimTween) && !_aimingToShoot)) && !_navAgent.IsNavigationFinished())
-        {
-            LookAtPosition(_navAgent.GetNextPathPosition(), 0.0f, false);
+            if ((!IsInstanceValid(_aimTween) || (IsInstanceValid(_aimTween) && !_aimingToShoot)) && !_navAgent.IsNavigationFinished())
+            {
+                LookAtPosition(_navAgent.GetNextPathPosition(), 0.0f, false);
+            }
         }
     }
 
@@ -455,28 +464,31 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
     public void FireAtPosition(Vector2 targetGlobalPos, bool overrideCurrent)
     {
-        // check if this makes sense to even do, because reload
-        if (AUTO_RELOAD && _weapon.LoadedBullets <= 0 && !_weapon.Reloading)
+        if (Alive)
         {
-            _weapon.Reload();
-            return;
-        }
+            // check if this makes sense to even do, because reload
+            if (AUTO_RELOAD && _weapon.LoadedBullets <= 0 && !_weapon.Reloading)
+            {
+                _weapon.Reload();
+                return;
+            }
 
-        // always respect timer for this if we are already shooting
-        if (!_reaimTimer.IsStopped() && _aimingToShoot)
-        {
-            return ;
-        }
+            // always respect timer for this if we are already shooting
+            if (!_reaimTimer.IsStopped() && _aimingToShoot)
+            {
+                return;
+            }
 
-        if (!LookAtPosition(targetGlobalPos, _rng.RandfRange(-AimVariance, AimVariance), overrideCurrent))
-        {
-            return;
-        }
+            if (!LookAtPosition(targetGlobalPos, _rng.RandfRange(-AimVariance, AimVariance), overrideCurrent))
+            {
+                return;
+            }
 
-        // fire
-        _aimingToShoot = true;
-        _aimTween.Finished += _weapon.TryFire;
-        _aimTween.Finished += () => { _aimingToShoot = false; };
+            // fire
+            _aimingToShoot = true;
+            _aimTween.Finished += _weapon.TryFire;
+            _aimTween.Finished += () => { _aimingToShoot = false; };
+        }
     }
 
     public bool TryPickup(IPickupable item)
@@ -562,27 +574,30 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
         foreach(Player p in overlaps)
         {
-            for(int i = 0; i < 4; i++)
-            {
-                Vector2 offset = new Vector2(VISION_CAST_OFFSET, 0).Rotated(i * Mathf.Pi / 2);
-                // position in local coords + an offset
-                Vector2 target = p.GlobalPosition - Position + offset;
+            if (p.Alive) {
 
-                // if it's too long, we need to check the angle - we can do this even before we raycast
-                if(target.Length() > PassiveVisionRadius && Mathf.Abs(target.AngleTo(lookDirNormalized)) > ConeVisionAngle)
+                for (int i = 0; i < 4; i++)
                 {
-                    continue;
-                }
+                    Vector2 offset = new Vector2(VISION_CAST_OFFSET, 0).Rotated(i * Mathf.Pi / 2);
+                    // position in local coords + an offset
+                    Vector2 target = p.GlobalPosition - Position + offset;
 
-                // run cast
-                _visionCast.TargetPosition = target;
-                _visionCast.ForceRaycastUpdate();
+                    // if it's too long, we need to check the angle - we can do this even before we raycast
+                    if (target.Length() > PassiveVisionRadius && Mathf.Abs(target.AngleTo(lookDirNormalized)) > ConeVisionAngle)
+                    {
+                        continue;
+                    }
 
-                var collider = _visionCast.GetCollider();
-                // we already know p is a player that is not in the radius
-                if (collider == p)
-                {
-                    ret.Add(p);
+                    // run cast
+                    _visionCast.TargetPosition = target;
+                    _visionCast.ForceRaycastUpdate();
+
+                    var collider = _visionCast.GetCollider();
+                    // we already know p is a player that is not in the radius
+                    if (collider == p)
+                    {
+                        ret.Add(p);
+                    }
                 }
             }
             

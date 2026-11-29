@@ -173,12 +173,7 @@ public partial class Level : Node2D
 			{
 				UpdateEnemyInfo();
 				e.ForceAgentRecalc();
-                var respawnTimer = GetTree().CreateTimer(enemyRespawnTime);
-                respawnTimer.Timeout += () =>
-                {
-                    e.SpawnAt(GetRespawnPoint(Team.ENEMY).GlobalPosition);
-                };
-
+                e.SpawnAt(GetRespawnPoint(Team.ENEMY).GlobalPosition, enemyRespawnTime);
             };
 
 			e.OnRequestFlagLocation += (team) =>
@@ -457,15 +452,18 @@ public partial class Level : Node2D
 
             // are all of our flags at home
             ws.Call("set_state", StateKeys.FLAG_AT_HOME, Flags.Where(f => f.team == Team.ENEMY).All(f => f.OnStand));
-            e.flagIsDisplaced = Flags.Where(f => f.team == Team.ENEMY).All(f => f.OnStand);
+			if (Flags.Where(f => f.team == Team.ENEMY).All(f => f.OnStand))
+				e.flagIsDisplaced = false;
 
             // are any of our flags being carried
             bool playerHasFlag = Flags.Where(f => f.team == Team.ENEMY).Any(f => f.BeingCarried);
             GD.Print($"Enemy {e.Name} sees player(s) having flag: {playerHasFlag}");
-            ws.Call("set_state", StateKeys.PLAYER_HAS_FLAG, playerHasFlag);
+			ws.Call("set_state", StateKeys.PLAYER_HAS_FLAG, playerHasFlag);
+            if (playerHasFlag)
+				e.flagIsDisplaced = true;
 
-			// can we see a player right now
-			ws.Call("set_state", StateKeys.FOUND_PLAYER, e.LastSensedPlayers.Count > 0);
+            // can we see a player right now
+            ws.Call("set_state", StateKeys.FOUND_PLAYER, e.LastSensedPlayers.Count > 0);
 
 			// are we healthy?
 			if (e.HealthPercent < .333f)

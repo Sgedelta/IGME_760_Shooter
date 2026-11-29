@@ -47,9 +47,9 @@ public partial class BehaviorTree : Node
             return;
         }
 
-        if (isBehaving)
+        if (isBehaving && enemy.Health > 0)
         {
-            if (!enemy.canSeePlayer && sawPlayerSecondsAgo >= 0)
+            if (player.Alive && !enemy.canSeePlayer && sawPlayerSecondsAgo >= 0)
             {
                 sawPlayerSecondsAgo += (float)delta;
             }
@@ -63,16 +63,16 @@ public partial class BehaviorTree : Node
                 case State.Aggressive:
 
                     // Pursue player if they have enemy flag or are in the area, otherwise pursue player flag
-                    if (enemy.canSeePlayer)
+                    if (player.Alive && enemy.canSeePlayer)
                     {
                         enemy.MoveInDir((player.GlobalPosition - enemy.GlobalPosition).Normalized() * hoverDistance);
                         sawPlayerSecondsAgo = 0;
                     }
                     else if (enemy.flagIsDisplaced)
                     {
-                        enemy.SeekOurFlagReturn();
+                        enemy.SeekOurFlag();
                     }
-                    else if (sawPlayerSecondsAgo < timeToPursue && sawPlayerSecondsAgo >= 0)
+                    else if (player.Alive && sawPlayerSecondsAgo < timeToPursue && sawPlayerSecondsAgo >= 0)
                     {
                         enemy.SeekLastKnownPlayerPos();
                     }

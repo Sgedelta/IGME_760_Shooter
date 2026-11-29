@@ -23,7 +23,7 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
     public IPickupable Carrying { get; private set; }
 
     public bool PauseOnDeath = false;
-    private bool Alive = false;
+    public bool Alive = false;
 
     [Export] public float FlagThrowStr = 15;
     public Vector2 DropVel { get { return Velocity + GetLocalMousePosition().Normalized() * FlagThrowStr; } }
@@ -250,7 +250,6 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
         _bulletsLeft.Value = _weapon.MagazineSize; //starts loaded
 
         _reloadProgress.Visible = false;
-
     }
 
     private void SizeControlToSprite(Control c)
