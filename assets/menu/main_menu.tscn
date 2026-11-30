@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://b224vu1rt7sv3" path="res://assets/game_levels/level_c_hard_dumb.tscn" id="4_54dor"]
 [ext_resource type="PackedScene" uid="uid://bgn1qtw284chp" path="res://assets/game_levels/level_b_hard_smart.tscn" id="5_m28s7"]
 
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_voj06"]
 bg_color = Color(0.44839996, 0.51447994, 0.59, 1)
 
@@ -82,7 +81,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "  Play Test Case A  "
 
-[node name="PlayB" type="Button" parent="ButtonContainer/VContainer/HContainer1" unique_id=780576448]
+[node name="PlayB" type="Button" parent="ButtonContainer/VContainer/HContainer1" unique_id=1447591566]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "  Play Test Case B  "
@@ -97,7 +96,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "  Play Test Case C  "
 
-[node name="PlayD" type="Button" parent="ButtonContainer/VContainer/HContainer2" unique_id=1447591566]
+[node name="PlayD" type="Button" parent="ButtonContainer/VContainer/HContainer2" unique_id=780576448]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "  Play Test Case D  "
@@ -113,7 +112,7 @@ theme_override_font_sizes/font_size = 24
 text = "  Take Response Survey (after each game)  "
 
 [connection signal="pressed" from="ButtonContainer/VContainer/HContainer1/PlayA" to="." method="button_load" binds= [0]]
-[connection signal="pressed" from="ButtonContainer/VContainer/HContainer1/PlayB" to="." method="button_load" binds= [1]]
+[connection signal="pressed" from="ButtonContainer/VContainer/HContainer1/PlayB" to="." method="button_load" binds= [3]]
 [connection signal="pressed" from="ButtonContainer/VContainer/HContainer2/PlayC" to="." method="button_load" binds= [2]]
-[connection signal="pressed" from="ButtonContainer/VContainer/HContainer2/PlayD" to="." method="button_load" binds= [3]]
+[connection signal="pressed" from="ButtonContainer/VContainer/HContainer2/PlayD" to="." method="button_load" binds= [1]]
 [connection signal="pressed" from="ButtonContainer/VContainer/HContainer3/TakeSurvey" to="." method="open_form"]
