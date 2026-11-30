@@ -235,6 +235,19 @@ public partial class Level : Node2D
 				e.LookAtPosition(_players.OrderBy(p => p.GlobalPosition.DistanceSquaredTo(e.GlobalPosition)).First().GlobalPosition, 0, true);
 				UpdateEnemyInfo();
 			};
+
+			e.SeesPlayer += (pos) =>
+			{
+				foreach (var other in enemiesInScene.Where(item => item != e))
+				{
+					if(other.GetLastSeenPlayerCount() == 0)
+					{
+						other.LastKnownPlayerPosition = pos;
+						other.WasPlayerAtLastPlayerPos = true;
+
+                    }
+				}
+			};
 		}
 
 		_enemies = new Array<Enemy>(enemiesInScene);
@@ -491,17 +504,24 @@ public partial class Level : Node2D
             bool playerHasFlag = Flags.Where(f => f.team == Team.ENEMY).Any(f => f.BeingCarried);
             GD.Print($"Enemy {e.Name} sees player(s) having flag: {playerHasFlag}");
 			ws.Call("set_state", StateKeys.PLAYER_HAS_FLAG, playerHasFlag);
-			e.knowsFlagLoc = AllFlagsAtHome || (!AllFlagsAtHome && !playerHasFlag);
+
+			var knowsFlagLoc = AllFlagsAtHome || (!AllFlagsAtHome && !playerHasFlag);
+			e.knowsFlagLoc = knowsFlagLoc;
+			if (knowsFlagLoc && e.GetLastSeenPlayerCount() == 0 && !e.WasPlayerAtLastPlayerPos)
+			{
+				e.LastKnownPlayerPosition = e.NearestEnemyFlagGlobalPos;
+				e.WasPlayerAtLastPlayerPos = true;
+			}
 
             // can we see a player right now
             ws.Call("set_state", StateKeys.FOUND_PLAYER, e.LastSensedPlayers.Count > 0);
 
 			// are we healthy?
-			if (e.HealthPercent <= .333f)
+			if (e.HealthPercent <= .666f)
 			{
                 ws.Call("set_state", StateKeys.IS_HEALTHY, false);
             }
-			else if (e.HealthPercent > .666f)
+			else if (e.HealthPercent >= .9f)
 			{
                 ws.Call("set_state", StateKeys.IS_HEALTHY, true);
             }

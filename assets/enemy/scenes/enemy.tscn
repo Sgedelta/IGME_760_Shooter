@@ -26,10 +26,10 @@
 radius = 80.00625
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_cx3vu"]
-radius = 300.0
+radius = 500.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_h8o35"]
-radius = 1200.0
+radius = 1500.0
 
 [sub_resource type="Gradient" id="Gradient_7vhbv"]
 offsets = PackedFloat32Array(0, 0.748, 1)
@@ -55,6 +55,7 @@ script = ExtResource("1_4gyqm")
 Speed = 225.0
 RotationSpeedPerSec = 3.141592653589793
 ConeVisionAngle = 0.3490658503988659
+PassiveVisionRadius = 900.0
 DebugNextPathPosMarker = NodePath("NextPathMarker")
 
 [node name="StateMachineController" type="Node" parent="." unique_id=232218040]
@@ -73,6 +74,10 @@ shape = SubResource("CircleShape2D_27m30")
 target_desired_distance = 5.0
 
 [node name="Weapon" parent="." unique_id=625231334 instance=ExtResource("3_oq0ac")]
+
+[node name="PointLight2D" parent="Weapon/Display" parent_id_path=PackedInt32Array(625231334, 1347557365) index="0" unique_id=839424443]
+offset = Vector2(3700, 0)
+texture_scale = 6.0
 
 [node name="C# Bridge" type="Node2D" parent="." unique_id=540486359]
 script = ExtResource("5_nmqyq")
@@ -187,3 +192,5 @@ visible = false
 texture = ExtResource("17_wo6mv")
 
 [connection signal="body_entered" from="PickupArea" to="." method="OnPickupAreaEntered"]
+
+[editable path="Weapon"]

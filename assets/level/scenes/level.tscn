@@ -166,12 +166,12 @@ texture_scale = 5.0
 
 [node name="EnemyA" parent="GameLayer" unique_id=1189859641 instance=ExtResource("3_oi3di")]
 position = Vector2(-155, -2820)
-Speed = 250.0
+Speed = 290.0
 _initialTargetPos = Vector2(110, 70)
 
 [node name="EnemyB" parent="GameLayer" unique_id=961093637 instance=ExtResource("3_oi3di")]
 position = Vector2(2451, -1331)
-Speed = 250.0
+Speed = 290.0
 _initialTargetPos = Vector2(110, 70)
 
 [node name="Flag" parent="GameLayer" unique_id=1500888540 groups=["enemy_team"] instance=ExtResource("5_u0c7o")]
@@ -263,4 +263,6 @@ text = "  Return to Main Menu  "
 [connection signal="pressed" from="GameOverLayer/GameOverBG/ReturnToMain" to="." method="LoadMain"]
 
 [editable path="GameLayer/EnemyA"]
+[editable path="GameLayer/EnemyA/Weapon"]
 [editable path="GameLayer/EnemyB"]
+[editable path="GameLayer/EnemyB/Weapon"]

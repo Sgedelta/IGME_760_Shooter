@@ -13,6 +13,8 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     [Signal] public delegate void OnRequestFlagStandLocationEventHandler(Team flagStandTeam);
     [Signal] public delegate void RequestFlagLocationUpdateEventHandler();
 
+    [Signal] public delegate void SeesPlayerEventHandler(Vector2 pos);
+
     [Export] public float Speed { get; private set; } = 25.0f;
 
     public int Health { get; private set; } = 5;
@@ -104,7 +106,8 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
     private Timer _reaimTimer;
     private Timer _rehideTimer;
-    private Timer _reseekTimer; 
+    private Timer _reseekTimer;
+    private Timer _shootingTimer;
     private bool _aimingToShoot;
 
     public Array<Player> LastSensedPlayers = new();
@@ -145,6 +148,8 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     public Vector2 NearestAllyPos;
     public float HowNearIsNear = 150f;
 
+    [Export] public float FireSpeed = .25f;
+
     public override void _Ready()
     {
         _collision = GetNode<CollisionShape2D>("%Collision");
@@ -171,25 +176,35 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         _rng = new RandomNumberGenerator();
 
         _reaimTimer = new Timer();
-        _reaimTimer.WaitTime = 1f;
+        _reaimTimer.WaitTime = 0.75f;
         _reaimTimer.OneShot = true;
+        _reaimTimer.Name = "Reaim";
         AddChild(_reaimTimer);
         _rehideTimer = new Timer();
         _rehideTimer.WaitTime = .5f;
         _rehideTimer.OneShot = true;
+        _rehideTimer.Name = "Rehide";
         AddChild(_rehideTimer);
         _reseekTimer = new Timer();
         _reseekTimer.WaitTime = .15f;
         _reseekTimer.OneShot = true;
+        _reseekTimer.Name = "Reseek";
         AddChild(_reseekTimer);
+        _shootingTimer = new Timer();
+        _shootingTimer.WaitTime = FireSpeed;
+        _shootingTimer.OneShot = true;
+        _shootingTimer.Name = "ShootingTimer";
+        AddChild(_shootingTimer);
 
         Callable.From(FirstFrameSetup).CallDeferred();
 
         // regen timer stuff
         _damageTimer = new Timer();
         _damageTimer.OneShot = true;
+        _damageTimer.Name = "DamageTimer";
         _regenTimer = new Timer();
         _regenTimer.OneShot = false; // think this defaults to this but making sure
+        _regenTimer.Name = "Regen";
         AddChild(_damageTimer);
         AddChild(_regenTimer);
         _damageTimer.Timeout += () =>
@@ -241,48 +256,41 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     {
         if (!Alive)
         {
-            TimePaused -= (float)delta;
-            if (TimePaused <= 0)
-            {
-                Alive = true;
-                this.Modulate = new Color(1, 1, 1, 1f);
-            }
             return;
         }
-        //FireAtPosition(Vector2.Zero, false);
+
+
+        base._Process(delta);
+        var seenPlayers = GetSensedPlayers(_weapon.AimDir);
+        LastSensedPlayers = seenPlayers;
+        if (seenPlayers.Count() > 0 && seenPlayers[0].Alive)
+        {
+            canSeePlayer = true;
+            LastKnownPlayerPosition = seenPlayers.First().GlobalPosition;
+            FireAtPosition(LastKnownPlayerPosition, true);
+            ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, true);
+            EmitSignal(SignalName.SeesPlayer, LastKnownPlayerPosition);
+        }
         else
         {
-            base._Process(delta);
-            var seenPlayers = GetSensedPlayers(_weapon.AimDir);
-            LastSensedPlayers = seenPlayers;
-            if (seenPlayers.Count() > 0 && seenPlayers[0].Alive)
-            {
-                canSeePlayer = true;
-                LastKnownPlayerPosition = seenPlayers.First().GlobalPosition;
-                FireAtPosition(LastKnownPlayerPosition, true);
-                ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, true);
-            }
-            else
-            {
-                canSeePlayer = false;
-                ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, false);
-            }
+            canSeePlayer = false;
+            ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.FOUND_PLAYER, false);
+        }
 
-            //if(Carrying != null)
-            //{
-            //    ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.HAS_FLAG, true);
-            //}
+        //if(Carrying != null)
+        //{
+        //    ((Node)((Node)GoapBridge.Get("agent")).Call("get_world_state")).Call("set_state", StateKeys.HAS_FLAG, true);
+        //}
 
-            if ((!IsInstanceValid(_aimTween) || (IsInstanceValid(_aimTween) && !_aimingToShoot)) && !_navAgent.IsNavigationFinished())
-            {
-                LookAtPosition(_navAgent.GetNextPathPosition(), 0.0f, false);
-            }
+        if ((!IsInstanceValid(_aimTween) || (IsInstanceValid(_aimTween) && !_aimingToShoot)) && !_navAgent.IsNavigationFinished())
+        {
+            LookAtPosition(_navAgent.GetNextPathPosition(), 0.0f, false);
+        }
 
-            if (CanSeeLastPlayerPos)
-            {
-                GD.Print("Can See Player Pos: ", canSeePlayer);
-                WasPlayerAtLastPlayerPos = canSeePlayer;
-            }
+        if (CanSeeLastPlayerPos)
+        {
+            GD.Print("Can See Player Pos: ", canSeePlayer);
+            WasPlayerAtLastPlayerPos = canSeePlayer;
         }
     }
 
@@ -291,8 +299,6 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
       
         // done here to ensure internal update
         Vector2 next = _navAgent.GetNextPathPosition();
-
-        DebugNextPathPosMarker.GlobalPosition = next;
 
         // movement 
         if (!(_navAgent.IsNavigationFinished()) && Alive)
@@ -426,6 +432,12 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         }
 
         Velocity = velocity;
+
+        if (!Alive)
+        {
+            Velocity *= 0;
+        }
+
         MoveAndSlide();
     }
 
@@ -450,6 +462,9 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
                 }
 
                 _aimingToShoot = false;
+
+                GD.Print("I DIED");
+
 
                 OnDeath();
                 EmitSignal(SignalName.OnKilled);
@@ -507,6 +522,12 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     {
         if (Alive)
         {
+            if (!_shootingTimer.IsStopped())
+            {
+                return;
+            }
+
+
             // check if this makes sense to even do, because reload
             if (AUTO_RELOAD && _weapon.LoadedBullets <= 0 && !_weapon.Reloading)
             {
@@ -524,6 +545,8 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
             {
                 return;
             }
+
+            _shootingTimer.Start();
 
             // fire
             _aimingToShoot = true;

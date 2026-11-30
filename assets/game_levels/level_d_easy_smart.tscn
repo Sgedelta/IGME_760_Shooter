@@ -2,21 +2,39 @@
 
 [ext_resource type="PackedScene" uid="uid://u7sw81eubn5m" path="res://assets/level/scenes/level.tscn" id="1_4ten8"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_32ysi"]
+radius = 1200.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_76yj5"]
+radius = 1200.0
+
 [node name="Level" unique_id=26221713 instance=ExtResource("1_4ten8")]
 
 [node name="EnemyA" parent="GameLayer" parent_id_path=PackedInt32Array(446939736) index="3" unique_id=1189859641]
 TimeUntilRegen = 20.0
-AimVariance = 0.3490658503988659
+AimVariance = 0.5235987755982988
+PassiveVisionRadius = 800.0
+FireSpeed = 0.35
 
 [node name="StateMachineController" parent="GameLayer/EnemyA" index="0" unique_id=232218040]
 isBehaving = false
 
+[node name="CollisionShape2D" parent="GameLayer/EnemyA/VisionRadius" parent_id_path=PackedInt32Array(1189859641, 551369968) index="0" unique_id=1638075084]
+shape = SubResource("CircleShape2D_32ysi")
+
 [node name="EnemyB" parent="GameLayer" parent_id_path=PackedInt32Array(446939736) index="4" unique_id=961093637]
 TimeUntilRegen = 20.0
-AimVariance = 0.3490658503988659
+AimVariance = 0.5235987755982988
+PassiveVisionRadius = 800.0
+FireSpeed = 0.35
 
 [node name="StateMachineController" parent="GameLayer/EnemyB" index="0" unique_id=232218040]
 isBehaving = false
 
+[node name="CollisionShape2D" parent="GameLayer/EnemyB/VisionRadius" parent_id_path=PackedInt32Array(961093637, 551369968) index="0" unique_id=1638075084]
+shape = SubResource("CircleShape2D_76yj5")
+
 [editable path="GameLayer/EnemyA"]
+[editable path="GameLayer/EnemyA/Weapon"]
 [editable path="GameLayer/EnemyB"]
+[editable path="GameLayer/EnemyB/Weapon"]

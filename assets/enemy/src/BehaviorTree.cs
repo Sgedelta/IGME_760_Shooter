@@ -82,7 +82,7 @@ public partial class BehaviorTree : Node
                     }
 
                     // Check if state needs to be switched
-                    if (enemy.Health < 2)
+                    if (enemy.HealthPercent <= .666f)
                         currentState = State.Defensive;
 
                     break;
@@ -99,7 +99,7 @@ public partial class BehaviorTree : Node
                     }
 
                     // Check if state needs to be switched
-                    if (enemy.Health > 1)
+                    if (enemy.HealthPercent >= .9f)
                         currentState = State.Aggressive;
 
                     break;
