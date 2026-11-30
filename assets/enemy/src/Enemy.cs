@@ -25,6 +25,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
     [Export] private Vector2 _initialTargetPos = new Vector2();
     public bool flagIsDisplaced = false;
+    public bool knowsFlagLoc = true;
 
     public Vector2 TargetGlobalPos
     {
@@ -121,6 +122,29 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
     private CollisionShape2D _collision;
 
+    public bool CanSeeLastPlayerPos
+    {
+        get
+        {
+            _visionCast.TargetPosition = (GlobalPosition - LastKnownPlayerPosition);
+            if (_visionCast.TargetPosition.LengthSquared() >= Mathf.Pow(1200, 2))
+            {
+                return false;
+            }
+            _visionCast.ForceRaycastUpdate();
+
+            var collider = _visionCast.GetCollider();
+            return (collider is Player or null);
+        }
+
+    }
+
+    public bool WasPlayerAtLastPlayerPos = false;
+
+    public float DistToAlly;
+    public Vector2 NearestAllyPos;
+    public float HowNearIsNear = 150f;
+
     public override void _Ready()
     {
         _collision = GetNode<CollisionShape2D>("%Collision");
@@ -147,7 +171,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         _rng = new RandomNumberGenerator();
 
         _reaimTimer = new Timer();
-        _reaimTimer.WaitTime = .2f;
+        _reaimTimer.WaitTime = .5f;
         _reaimTimer.OneShot = true;
         AddChild(_reaimTimer);
         _rehideTimer = new Timer();
@@ -253,6 +277,12 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
             {
                 LookAtPosition(_navAgent.GetNextPathPosition(), 0.0f, false);
             }
+
+            if (CanSeeLastPlayerPos)
+            {
+                GD.Print("Can See Player Pos: ", canSeePlayer);
+                WasPlayerAtLastPlayerPos = canSeePlayer;
+            }
         }
     }
 
@@ -321,6 +351,17 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
 
         _reseekTimer.Start();
         SeekArbitraryGlobalPos(LastKnownPlayerPosition);
+    }
+
+    public void SeekNearAlly()
+    {
+        if (!_reseekTimer.IsStopped())
+        {
+            return;
+        }
+
+        _reseekTimer.Start();
+        SeekArbitraryGlobalPos(NearestAllyPos);
     }
 
     public void SeekPlayerFlagReturn()
@@ -640,6 +681,8 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
     {
         EmitSignal(SignalName.RequestFlagLocationUpdate);
     }
+
+
 
     // commenting out after rebase - Sam
     // public void OnEnemyKilled()

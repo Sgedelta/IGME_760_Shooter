@@ -2,6 +2,7 @@ using Godot;
 using Godot.Collections;
 using System;
 using System.Reflection;
+using static System.Net.Mime.MediaTypeNames;
 using SCG = System.Collections.Generic;
 
 public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
@@ -52,6 +53,8 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
 
     [Signal]
     public delegate void OnKilledEventHandler();
+
+    [Signal] public delegate void OnSpawnEventHandler();
 
     private Weapon _weapon;
 
@@ -112,6 +115,7 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
         GlobalPosition = globalPosition;
         ResetPhysicsInterpolation();
         Modulate = aliveColor;
+        Callable.From(() => { EmitSignal(SignalName.OnSpawn); }).CallDeferred();
     }
 
     public override void _Ready()
@@ -166,8 +170,10 @@ public partial class Player : CharacterBody2D, IDamagable, IMover, ICarrier
         };
         _regenTimer.Timeout += () =>
         {
-
+            var oldHealth = Health;
             Health = Mathf.Clamp(Health + 1, 0, _MaxHealth);
+            _healthBar.Value = (100.0f / _MaxHealth) * Health;
+            GD.Print("Old Health was: ", oldHealth, " is now ", Health);
         };
     }
 

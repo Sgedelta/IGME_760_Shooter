@@ -80,6 +80,12 @@ func seek_cover():
 	
 	actor.call("SeekCover")
 
+func go_to_ally():
+	if !active:
+		return;
+	
+	actor.call("SeekNearAlly")
+
 func check_killed_player() -> bool:
 	if !active:
 		return false;
@@ -107,3 +113,18 @@ func get_agent_health_percent() -> float:
 
 func get_path_dist_to_gloabl_point(point : Vector2) -> float:
 	return actor.call("GetPathDistToGlobalPoint", point);
+
+func get_player_at_last_pos() -> bool:
+	return actor.get("WasPlayerAtLastPlayerPos");
+
+func get_can_see_player_pos() -> bool:
+	return actor.get("CanSeeLastPlayerPos")
+
+func get_dist_to_ally() -> float:
+	return actor.get("DistToAlly");
+
+func get_nearest_ally_pos() -> Vector2:
+	return actor.get("NearestAllyPos");
+
+func get_how_close() -> float:
+	return actor.get("HowNearIsNear");

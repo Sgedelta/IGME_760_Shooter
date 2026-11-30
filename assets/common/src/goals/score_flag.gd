@@ -20,7 +20,12 @@ func is_valid() -> bool:
 func get_priority() -> int:
 	if _world_state.get_state(StateKeys.HAS_FLAG, true):
 		return priority;
-	return priority / 2.0;
+	# if winning, be cocky and sit on flag
+	if _world_state.get_state(StateKeys.IS_WINNING, true):
+		return priority * 2.0 / 3.0;
+	if _world_state.get_state(StateKeys.FLAG_AT_HOME, true):
+		return priority / 2.0;
+	return priority / 5.0;
 
 # what happens when this goal is achieved - should likely lower the prio
 func on_goal_achieved() -> void:

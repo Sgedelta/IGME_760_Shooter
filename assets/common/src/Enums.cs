@@ -21,4 +21,6 @@ public class StateKeys
     public const string FLAG_AT_HOME = "flag_at_home";
     public const string IS_HEALTHY = "is_healthy";
     public const string IS_WINNING = "is_winning";
+    public const string PLAYER_ALIVE = "player_alive";
+    public const string NEAR_ALLY = "near_ally";
 }

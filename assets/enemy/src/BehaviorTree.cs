@@ -65,10 +65,10 @@ public partial class BehaviorTree : Node
                     // Pursue player if they have enemy flag or are in the area, otherwise pursue player flag
                     if (player.Alive && enemy.canSeePlayer)
                     {
-                        enemy.MoveInDir((player.GlobalPosition - enemy.GlobalPosition).Normalized() * hoverDistance);
+                        enemy.SeekLastKnownPlayerPos();
                         sawPlayerSecondsAgo = 0;
                     }
-                    else if (enemy.flagIsDisplaced)
+                    else if (enemy.flagIsDisplaced && enemy.knowsFlagLoc)
                     {
                         enemy.SeekOurFlag();
                     }

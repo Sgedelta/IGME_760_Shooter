@@ -5,8 +5,8 @@ extends GoapAction
 
 # Set effects and preconditions here
 func _ready() -> void:
-	effects = {StateKeys.PLAYER_HAS_FLAG: false} 
-	preconditions = {StateKeys.FOUND_PLAYER: true}
+	effects = {StateKeys.PLAYER_HAS_FLAG: false, StateKeys.PLAYER_ALIVE: false} 
+	preconditions = {StateKeys.FOUND_PLAYER: true, StateKeys.PLAYER_ALIVE: true}
 	pass
 
 # Called when goal is begun

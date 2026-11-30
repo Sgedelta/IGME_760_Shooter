@@ -13,9 +13,12 @@
 [ext_resource type="Script" uid="uid://chp4yj1j1dusj" path="res://assets/common/src/goals/stay_alive.gd" id="8_8pwou"]
 [ext_resource type="Script" uid="uid://cspd4oxdiofyy" path="res://assets/common/src/actions/return_our_flag.gd" id="8_ct1qm"]
 [ext_resource type="Script" uid="uid://ewsptkcw5wpq" path="res://assets/common/src/actions/score_held_flag.gd" id="9_6w2sh"]
+[ext_resource type="Script" uid="uid://cvb2xxrdypulm" path="res://assets/common/src/goals/aggro_kill_player.gd" id="9_g7gcb"]
+[ext_resource type="Script" uid="uid://cibiom31n76h4" path="res://assets/common/src/goals/stay_near_friend.gd" id="9_i8pxf"]
 [ext_resource type="Script" uid="uid://bc08mpmr10kbt" path="res://assets/common/src/actions/find_player.gd" id="11_h8o35"]
 [ext_resource type="Script" uid="uid://bfk1cvyr4ppo2" path="res://assets/common/src/actions/pickup_flag.gd" id="11_lqefk"]
 [ext_resource type="Script" uid="uid://dbs11acjjvphm" path="res://assets/common/src/actions/move_to_cover.gd" id="13_s2ukq"]
+[ext_resource type="Script" uid="uid://da6jndkx6fbff" path="res://assets/common/src/actions/move_to_ally.gd" id="13_xys4r"]
 [ext_resource type="Script" uid="uid://diqia2sy8yv84" path="res://assets/common/src/actions/wait_to_heal.gd" id="15_k4b81"]
 [ext_resource type="Texture2D" uid="uid://b8e40rnh1xbxh" path="res://icon.svg" id="17_wo6mv"]
 
@@ -26,7 +29,7 @@ radius = 80.00625
 radius = 300.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_h8o35"]
-radius = 1185.5703
+radius = 1200.0
 
 [sub_resource type="Gradient" id="Gradient_7vhbv"]
 offsets = PackedFloat32Array(0, 0.748, 1)
@@ -49,7 +52,9 @@ collision_mask = 17
 motion_mode = 1
 wall_min_slide_angle = 0.5235988
 script = ExtResource("1_4gyqm")
-Speed = 200.0
+Speed = 225.0
+RotationSpeedPerSec = 3.141592653589793
+ConeVisionAngle = 0.3490658503988659
 DebugNextPathPosMarker = NodePath("NextPathMarker")
 
 [node name="StateMachineController" type="Node" parent="." unique_id=232218040]
@@ -74,6 +79,10 @@ script = ExtResource("5_nmqyq")
 
 [node name="Goals" type="Node" parent="C# Bridge" unique_id=1329246907]
 
+[node name="StopPlayer" type="Node" parent="C# Bridge/Goals" unique_id=974745692]
+script = ExtResource("6_e24bd")
+priority = 30
+
 [node name="ReturnTakenFlag" type="Node" parent="C# Bridge/Goals" unique_id=527517465]
 script = ExtResource("7_h8o35")
 priority = 25
@@ -82,18 +91,26 @@ priority = 25
 script = ExtResource("5_e24bd")
 priority = 20
 
-[node name="StopPlayer" type="Node" parent="C# Bridge/Goals" unique_id=974745692]
-script = ExtResource("6_e24bd")
-priority = 30
-
 [node name="StayAlive" type="Node" parent="C# Bridge/Goals" unique_id=1832992443]
 script = ExtResource("8_8pwou")
 priority = 10
+
+[node name="AggroKillPlayer" type="Node" parent="C# Bridge/Goals" unique_id=2059474512]
+script = ExtResource("9_g7gcb")
+priority = 8
+
+[node name="StayNearAlly" type="Node" parent="C# Bridge/Goals" unique_id=1216937300]
+script = ExtResource("9_i8pxf")
+priority = 6
 
 [node name="Actions" type="Node" parent="C# Bridge" unique_id=1543241269]
 
 [node name="KillPlayer" type="Node" parent="C# Bridge/Actions" unique_id=535906590]
 script = ExtResource("7_ph424")
+
+[node name="MoveToAlly" type="Node" parent="C# Bridge/Actions" unique_id=1890242738]
+script = ExtResource("13_xys4r")
+cost = 0
 
 [node name="ReturnFlag" type="Node" parent="C# Bridge/Actions" unique_id=1798991933]
 script = ExtResource("8_ct1qm")

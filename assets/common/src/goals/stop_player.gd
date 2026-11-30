@@ -9,7 +9,9 @@ func _ready() -> void:
 func is_valid() -> bool:
 	if not _world_state:
 		return false
-	return _world_state.get_state(StateKeys.PLAYER_HAS_FLAG, true);
+	return (
+		_world_state.get_state(StateKeys.PLAYER_HAS_FLAG, true)
+		);
 	# return _world_state.get_state(StateKeys.KEY, false)
 
 # get prio, or how important this goal is

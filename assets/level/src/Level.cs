@@ -165,6 +165,11 @@ public partial class Level : Node2D
                     p.SpawnAt(GetRespawnPoint(Team.PLAYER).GlobalPosition);
                 };
             };
+
+			p.OnSpawn += () =>
+			{
+				UpdateEnemyInfo();
+			};
 		}
 
 		foreach (Enemy e in enemiesInScene)
@@ -239,8 +244,30 @@ public partial class Level : Node2D
 
 	}
 
+    public override void _Process(double delta)
+    {
 
-	public void ResetGame()
+        foreach (var e in _enemies)
+        {
+            var nearest = _enemies.Where(enemy => enemy != e).OrderBy(enemy => e.GlobalPosition.DistanceSquaredTo(enemy.GlobalPosition)).FirstOrDefault();
+
+			if(nearest == default(Enemy))
+			{
+				continue;
+			}
+
+            e.DistToAlly = e.GlobalPosition.DistanceTo(nearest.GlobalPosition);
+            e.NearestAllyPos = nearest.GlobalPosition;
+
+            var ws = (Node)((Node)e.GoapBridge.Get("agent")).Call("get_world_state");
+
+            ws.Call("set_state", StateKeys.NEAR_ALLY, e.DistToAlly <= e.HowNearIsNear);
+
+        }
+    }
+
+
+    public void ResetGame()
 	{
 		// reset scores
 		Scores.Clear();
@@ -450,23 +477,27 @@ public partial class Level : Node2D
             GD.Print($"Enemy {e.Name} sees having a flag: {hasAFlag}");
             ws.Call("set_state", StateKeys.HAS_FLAG, hasAFlag);
 
-            // are all of our flags at home
-            ws.Call("set_state", StateKeys.FLAG_AT_HOME, Flags.Where(f => f.team == Team.ENEMY).All(f => f.OnStand));
-			if (Flags.Where(f => f.team == Team.ENEMY).All(f => f.OnStand))
+			// are all of our flags at home
+			var AllFlagsAtHome = Flags.Where(f => f.team == Team.ENEMY).All(f => f.OnStand);
+            ws.Call("set_state", StateKeys.FLAG_AT_HOME, AllFlagsAtHome);
+			if (AllFlagsAtHome)
+			{
 				e.flagIsDisplaced = false;
+			}
+
+				
 
             // are any of our flags being carried
             bool playerHasFlag = Flags.Where(f => f.team == Team.ENEMY).Any(f => f.BeingCarried);
             GD.Print($"Enemy {e.Name} sees player(s) having flag: {playerHasFlag}");
 			ws.Call("set_state", StateKeys.PLAYER_HAS_FLAG, playerHasFlag);
-            if (playerHasFlag)
-				e.flagIsDisplaced = true;
+			e.knowsFlagLoc = AllFlagsAtHome || (!AllFlagsAtHome && !playerHasFlag);
 
             // can we see a player right now
             ws.Call("set_state", StateKeys.FOUND_PLAYER, e.LastSensedPlayers.Count > 0);
 
 			// are we healthy?
-			if (e.HealthPercent < .333f)
+			if (e.HealthPercent <= .333f)
 			{
                 ws.Call("set_state", StateKeys.IS_HEALTHY, false);
             }
@@ -478,6 +509,9 @@ public partial class Level : Node2D
 			// are we winning?
 			ws.Call("set_state", StateKeys.IS_WINNING, Scores[Team.ENEMY] > Scores[Team.PLAYER]);
 
+
+			// is player alive?
+			ws.Call("set_state", StateKeys.PLAYER_ALIVE, _players.Any(p => p.Alive));
         }
 	}
 
