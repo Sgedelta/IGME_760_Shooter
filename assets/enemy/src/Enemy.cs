@@ -171,7 +171,7 @@ public partial class Enemy : CharacterBody2D, IDamagable, IMover, ICarrier
         _rng = new RandomNumberGenerator();
 
         _reaimTimer = new Timer();
-        _reaimTimer.WaitTime = .5f;
+        _reaimTimer.WaitTime = 1f;
         _reaimTimer.OneShot = true;
         AddChild(_reaimTimer);
         _rehideTimer = new Timer();
