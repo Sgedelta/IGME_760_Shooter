@@ -21,7 +21,7 @@ packed_scene_A = ExtResource("2_wos0d")
 packed_scene_B = ExtResource("3_wkbi6")
 packed_scene_C = ExtResource("4_54dor")
 packed_scene_D = ExtResource("5_m28s7")
-form_link = "https://www.google.com/"
+form_link = "https://forms.gle/SvkFDAnx8xmafRfc8"
 
 [node name="Panel" type="Panel" parent="." unique_id=1616793986]
 layout_mode = 1
