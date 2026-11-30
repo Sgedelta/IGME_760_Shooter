@@ -111,7 +111,7 @@ public partial class BehaviorTree : Node
                     // Check if state needs to be switched
                     if (!enemy.IsCarrying)
                     {
-                        if (enemy.Health < 2)
+                        if (enemy.HealthPercent <= .666f)
                             currentState = State.Defensive;
                         else
                             currentState = State.Aggressive;
